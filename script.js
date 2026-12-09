@@ -1,194 +1,91 @@
 
-// =====================================
-// KONFIGURASI MQTT
-// =====================================
-
 const MQTT_URL = "wss://broker.emqx.io:8084/mqtt";
 
 const TOPIC_COMMAND = "pju/test-7f3a91/led/cmd";
 const TOPIC_STATUS = "pju/test-7f3a91/led/status";
 
-let mqttClient = null;
-
-
-// =====================================
-// TAMPILAN KONEKSI
-// =====================================
+let mqttClient;
 
 function setConnection(connected) {
+    const el = document.getElementById("connection");
 
-    const connection =
-        document.getElementById("connection");
+    el.textContent = connected
+        ? "● MQTT ONLINE"
+        : "● DISCONNECTED";
 
-    if (connected) {
-
-        connection.textContent = "● MQTT ONLINE";
-        connection.className = "status online";
-
-    } else {
-
-        connection.textContent = "● DISCONNECTED";
-        connection.className = "status offline";
-
-    }
-
+    el.className = connected
+        ? "status online"
+        : "status offline";
 }
-
-
-// =====================================
-// UPDATE STATUS LED
-// =====================================
 
 function updateLED(state) {
-
-    const status =
-        document.getElementById("led-status");
-
-    const icon =
-        document.getElementById("led-icon");
+    const status = document.getElementById("led-status");
+    const icon = document.getElementById("led-icon");
 
     if (state === "ON") {
-
         status.textContent = "MENYALA";
         status.className = "lamp-on";
-
         icon.classList.add("active");
-
     } else if (state === "OFF") {
-
         status.textContent = "MATI";
         status.className = "lamp-off";
-
         icon.classList.remove("active");
-
     }
-
 }
-
-
-// =====================================
-// KONEKSI MQTT
-// =====================================
 
 function connectMQTT() {
-
     if (typeof mqtt === "undefined") {
-
-        document.getElementById("control-message")
-            .textContent = "Library MQTT belum dimuat.";
-
+        document.getElementById("control-message").textContent =
+            "Library MQTT gagal dimuat.";
         return;
-
     }
-
-    const clientId =
-        "PJU-WEB-" +
-        Math.random().toString(16).slice(2, 10);
 
     mqttClient = mqtt.connect(MQTT_URL, {
-
-        clientId: clientId,
-
+        clientId: "PJU-WEB-" +
+            Math.random().toString(16).slice(2, 10),
         clean: true,
-
         connectTimeout: 10000,
-
-        reconnectPeriod: 3000,
-
-        keepalive: 60
-
+        reconnectPeriod: 3000
     });
 
-
-    // KETIKA BERHASIL TERHUBUNG
-
-    mqttClient.on("connect", function () {
-
-        console.log("MQTT Terhubung!");
-
+    mqttClient.on("connect", () => {
         setConnection(true);
 
-        document.getElementById("control-message")
-            .textContent = "Terhubung ke MQTT Broker.";
+        document.getElementById("control-message").textContent =
+            "MQTT berhasil terhubung.";
 
         mqttClient.subscribe(TOPIC_STATUS);
-
     });
 
-
-    // MENERIMA STATUS LED DARI ESP32
-
-    mqttClient.on("message", function (topic, message) {
-
+    mqttClient.on("message", (topic, message) => {
         if (topic === TOPIC_STATUS) {
-
-            const state = message.toString();
-
-            updateLED(state);
-
-            document.getElementById("update")
-                .textContent =
-                "Status terakhir: " +
-                new Date().toLocaleTimeString();
-
+            updateLED(message.toString());
         }
-
     });
 
-
-    // KETIKA TERPUTUS
-
-    mqttClient.on("offline", function () {
-
+    mqttClient.on("close", () => {
         setConnection(false);
-
-        document.getElementById("control-message")
-            .textContent = "MQTT terputus.";
-
     });
 
-
-    mqttClient.on("error", function (error) {
-
-        console.error("MQTT Error:", error);
-
+    mqttClient.on("error", error => {
+        console.error("MQTT:", error);
     });
-
 }
 
-
-// =====================================
-// TOMBOL ON / OFF
-// =====================================
-
 function ledControl(command) {
-
     if (!mqttClient || !mqttClient.connected) {
-
-        document.getElementById("control-message")
-            .textContent = "MQTT belum terhubung!";
-
+        document.getElementById("control-message").textContent =
+            "MQTT belum terhubung.";
         return;
-
     }
-
-    const message = command.toUpperCase();
 
     mqttClient.publish(
         TOPIC_COMMAND,
-        message,
-        { qos: 0, retain: false }
+        command.toUpperCase()
     );
 
-    document.getElementById("control-message")
-        .textContent =
-        "Mengirim perintah " + message + " ke ESP32...";
-
+    document.getElementById("control-message").textContent =
+        "Mengirim perintah " + command.toUpperCase();
 }
-
-
-// =====================================
-// JALANKAN SISTEM
-// =====================================
 
 connectMQTT();
