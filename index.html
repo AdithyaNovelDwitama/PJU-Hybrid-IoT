@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PJU Hybrid - ESP32 LED Test</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>⚡ PJU HYBRID</h2>
+        <p class="subtitle">ENERGY MONITORING</p>
+
+        <nav>
+            <a class="active" href="#dashboard">Dashboard</a>
+            <a href="#control">Kontrol LED ESP32</a>
+            <a href="#about">Tentang Sistem</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main id="dashboard">
+
+        <!-- HEADER -->
+        <header>
+
+            <div>
+                <h1>Dashboard Monitoring</h1>
+                <p>Hybrid Solar & Wind Power Street Lighting</p>
+            </div>
+
+            <span id="connection" class="status offline">
+                ● DISCONNECTED
+            </span>
+
+        </header>
+
+
+        <!-- SUMMARY -->
+        <section class="summary">
+
+            <div class="card">
+                <h3>Mikrokontroler</h3>
+                <h2>ESP32</h2>
+                <p>WiFi Monitoring</p>
+            </div>
+
+            <div class="card">
+                <h3>Kontrol LED</h3>
+                <h2>ON / OFF</h2>
+                <p>GPIO 2 (contoh)</p>
+            </div>
+
+            <div class="card">
+                <h3>Mode Sistem</h3>
+                <h2>TESTING</h2>
+                <p>LED Internal ESP32</p>
+            </div>
+
+        </section>
+
+
+        <!-- KONTROL LED -->
+        <section class="card control" id="control">
+
+            <h2>💡 KONTROL LED ESP32</h2>
+
+            <div class="lamp-display">
+
+                <div>
+                    <p>Status LED</p>
+
+                    <h1 id="led-status" class="lamp-off">
+                        MATI
+                    </h1>
+                </div>
+
+                <div id="led-icon" class="lamp-icon">
+                    💡
+                </div>
+
+            </div>
+
+
+            <!-- BUTTON -->
+            <div class="buttons">
+
+                <button
+                    id="btn-on"
+                    class="btn-on"
+                    onclick="ledControl('on')">
+
+                    LED ON
+
+                </button>
+
+
+                <button
+                    id="btn-off"
+                    class="btn-off"
+                    onclick="ledControl('off')">
+
+                    LED OFF
+
+                </button>
+
+            </div>
+
+
+            <p id="control-message">
+                Menunggu koneksi ESP32...
+            </p>
+
+        </section>
+
+
+        <!-- INFORMASI -->
+        <section class="card about" id="about">
+
+            <h2>Informasi Sistem</h2>
+
+            <p>
+                Website ini digunakan untuk melakukan pengujian
+                komunikasi antara website dan ESP32 melalui
+                jaringan WiFi menggunakan protokol HTTP.
+            </p>
+
+            <p>
+                Pengujian dilakukan dengan mengendalikan LED
+                bawaan ESP32 melalui tombol ON dan OFF.
+            </p>
+
+            <p id="update">
+                Update: Menunggu...
+            </p>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
